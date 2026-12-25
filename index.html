@@ -101,7 +101,7 @@
      the display's rate -->
 <meta name="ue-profile-ios" content="">
 <meta name="ue-profile-android" content="">
-<meta name="ue-args-ios" content="-WebGPUSyncPipelines">
+<meta name="ue-args-ios" content="">
 <meta name="ue-args-android" content="">
 <!-- Data cache (sw.js): when to ask for persistent storage (load|ready|never). The host turns the cache off for everyone by
      serving wasm-cache.json as {"sw": "off"} -->
@@ -317,7 +317,7 @@ td:first-child{white-space:nowrap;color:var(--accent);width:1%}
 </div>
 <script>/* 21 Dec 2026 test switches: ?scene=N sets ue-max-dpr (3D scene density), ?screen=N sets ue-touch-dpr (canvas density on a touch screen) */
 (function(){var q=new URLSearchParams(location.search);[['scene','ue-max-dpr'],['screen','ue-touch-dpr']].forEach(function(p){var v=q.get(p[0]);if(v===null||isNaN(Number(v)))return;var m=document.querySelector('meta[name="'+p[1]+'"]');if(m)m.setAttribute('content',String(Number(v)));});})();</script>
-<script src="gpu-growth.js?v=1798167503"></script><script>/* lighting switches */(function(){var q=new URLSearchParams(location.search);[['sky','Sky'],['fog','Fog'],['sun','Sun'],['ev','EV']].forEach(function(p){var v=q.get(p[0]);if(v===null||v===''||!isFinite(Number(v)))return;(window.ueExtraArgs=window.ueExtraArgs||[]).push('-Web'+p[1]+'='+Number(v));});})();</script>
+<script src="gpu-growth.js?v=1798170540"></script><script>/* lighting switches */(function(){var q=new URLSearchParams(location.search);[['sky','Sky'],['fog','Fog'],['sun','Sun'],['ev','EV']].forEach(function(p){var v=q.get(p[0]);if(v===null||v===''||!isFinite(Number(v)))return;(window.ueExtraArgs=window.ueExtraArgs||[]).push('-Web'+p[1]+'='+Number(v));});})();</script>
 <script src="wasm-strings.js"></script>
 <script>
 // The page shell: helpers every script uses; then the page's scripts, in order
