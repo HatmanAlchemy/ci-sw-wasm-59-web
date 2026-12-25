@@ -18,7 +18,12 @@
   wrap(D, 'createComputePipeline', async('cp'));
   wrap(D, 'createComputePipelineAsync', async('cp'));
   wrap(D, 'createShaderModule', (a) => { c.mod++; c.wgsl += a[0] && a[0].code ? a[0].code.length : 0; });
-  wrap(D, 'createBindGroup', () => { c.bg++; });
+  // 25 Dec 2026: how many of the game's graphics objects Safari still holds. There is no destroy() for bind groups and encoders: they go
+  // only when JavaScript's clean-up finds them. One in 20 is watched (weakly, so watching doesn't keep it), and counted when it's gone.
+  const kept = { bg: [0, 0], enc: [0, 0] };
+  const gone = typeof FinalizationRegistry === 'function' ? new FinalizationRegistry((k) => { kept[k][1]++; }) : null;
+  const watch = (k, n, r) => { if (gone && r && n % 20 === 0) { kept[k][0]++; gone.register(r, k); } };
+  wrap(D, 'createBindGroup', (a, r) => { c.bg++; watch('bg', c.bg, r); });
   wrap(D, 'createBindGroupLayout', () => { c.layout++; });
   wrap(D, 'createSampler', () => { c.sampler++; });
   // 24 Dec 2026: which buffers are made most (label, use, size), listed in PAGE GPU_BUFS lines
@@ -27,12 +32,20 @@
   const note = (d) => { const k = (d.label || 'no name') + ' ' + use(d.usage) + ' ' + d.size + ' B' + (d.mappedAtCreation ? ' mapped' : ''); if (kinds.size < 4000 || kinds.has(k)) kinds.set(k, (kinds.get(k) || 0) + 1); };
   wrap(D, 'createBuffer', (a) => { c.buf++; note(a[0]); c.bufBytes += Number(a[0].size) || 0; if (a[0].mappedAtCreation) c.mapped++; });
   wrap(D, 'createTexture', () => { c.tex++; });
-  wrap(D, 'createCommandEncoder', () => { c.enc++; });
+  wrap(D, 'createCommandEncoder', (a, r) => { c.enc++; watch('enc', c.enc, r); });
   wrap(GPUBuffer.prototype, 'destroy', () => { c.bufDestroyed++; });
   wrap(GPUTexture.prototype, 'destroy', () => { c.texDestroyed++; });
   wrap(GPUTexture.prototype, 'createView', () => { c.view++; });
   wrap(GPUQueue.prototype, 'submit', () => { c.submit++; });
   wrap(GPUQueue.prototype, 'writeBuffer', (a) => { c.write++; const d = a[2]; c.writeBytes += Number(a[4] !== undefined ? a[4] : d && d.byteLength) || 0; });
+  // TEST, only with ?gc=N in the address: every N seconds makes 256 (?gcmb=) MB of empty arrays and drops them at once, so that JavaScript
+  // sees rubbish and cleans up. The arrays are never written to, so they should take little real memory. Off without the switch.
+  let nudges = 0;
+  const q = new URLSearchParams(location.search), gc = Number(q.get('gc')), gcMB = Number(q.get('gcmb')) || 256;
+  if (gc > 0) window.addEventListener('ue-ready', () => {
+    const id = setInterval(() => { try { for (let i = 0; i < gcMB; i += 32) new ArrayBuffer(32 * 1048576); nudges++; } catch (e) { console.log('PAGE GPU_KEPT nudge failed: ' + e); } }, gc * 1000);
+    window.addEventListener('ue-stop', () => clearInterval(id), { once: true });
+  }, { once: true });
   const MB = (b) => (b / 1048576).toFixed(1);
   const report = (why) => {
     const t = performance.now(), s = Math.max(0.001, (t - prevT) / 1000), per = (k) => ((c[k] - prev[k]) / s).toFixed(0);
@@ -46,6 +59,7 @@
     const top = [...kinds].sort((x, y) => y[1] - x[1]).slice(0, 14).map((x) => (x[1] / s).toFixed(0) + '/s ' + x[0]);
     // four to a line: the page's log keeps only the first 500 characters of each line
     for (let i = 0; i < top.length; i += 4) console.log('PAGE GPU_BUFS ' + kinds.size + ' kinds, ' + (i + 1) + '-' + Math.min(i + 4, top.length) + ': ' + top.slice(i, i + 4).join('; '));
+    if (gone) console.log('PAGE GPU_KEPT about ' + (kept.bg[0] - kept.bg[1]) * 20 + ' bind groups and ' + (kept.enc[0] - kept.enc[1]) * 20 + ' encoders not cleaned up yet (of ' + c.bg + ' and ' + c.enc + '); nudges ' + nudges);
     kinds.clear();
     prev = { ...c }; prevT = t; lines++;
   };
