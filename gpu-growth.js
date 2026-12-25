@@ -1,6 +1,7 @@
 // 22 Dec 2026 - CI_Wasm_59 diagnostic. Safari's GPU process dies during play while the page's own tally (PAGE GPU_MEM) stays
 // near 163 MB, so this counts what that tally can't: compiled pipelines, shader code, bind groups and buffer turnover.
-// One PAGE GPU_GROW line every 5 s while playing. It only counts; it changes nothing the game does. Remove when done.
+// One PAGE GPU_GROW line every 5 s while playing. The counting changes nothing. DON'T REMOVE this file: it also
+// holds the clean-up nudge that stops the iPad crash (below).
 (() => {
   if (typeof GPUDevice !== 'function') return;
   const c = { rp: 0, cp: 0, rpFail: 0, mod: 0, wgsl: 0, bg: 0, layout: 0, buf: 0, bufBytes: 0, bufDestroyed: 0, mapped: 0, tex: 0, texDestroyed: 0,
@@ -38,11 +39,15 @@
   wrap(GPUTexture.prototype, 'createView', () => { c.view++; });
   wrap(GPUQueue.prototype, 'submit', () => { c.submit++; });
   wrap(GPUQueue.prototype, 'writeBuffer', (a) => { c.write++; const d = a[2]; c.writeBytes += Number(a[4] !== undefined ? a[4] : d && d.byteLength) || 0; });
-  // TEST, only with ?gc=N in the address: every N seconds makes 256 (?gcmb=) MB of empty arrays and drops them at once, so that JavaScript
-  // sees rubbish and cleans up. The arrays are never written to, so they should take little real memory. Off without the switch.
+  // THE FIX for the iPad crash (25 Dec 2026, agreed with Sean). KEEP. Safari frees finished bind groups and encoders only when JavaScript's
+  // clean-up runs, and with this game that is too rare: they pile up until its graphics process reaches 300 MB and iPadOS kills it. So every
+  // 5 s this makes 256 MB of empty arrays and drops them at once: JavaScript sees rubbish and cleans up. They are never written to, so they
+  // should take little real memory. On by itself in Safari; ?gc=0 off, ?gc=N every N seconds (any browser), ?gcmb= the size.
   let nudges = 0;
-  const q = new URLSearchParams(location.search), gc = Number(q.get('gc')), gcMB = Number(q.get('gcmb')) || 256;
+  const q = new URLSearchParams(location.search), safari = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent),
+    gc = q.get('gc') === null || q.get('gc') === '' ? (safari ? 5 : 0) : Number(q.get('gc')), gcMB = Number(q.get('gcmb')) || 256;
   if (gc > 0) window.addEventListener('ue-ready', () => {
+    console.log('PAGE GPU_KEPT clean-up nudge on: every ' + gc + ' s, ' + gcMB + ' MB');
     const id = setInterval(() => { try { for (let i = 0; i < gcMB; i += 32) new ArrayBuffer(32 * 1048576); nudges++; } catch (e) { console.log('PAGE GPU_KEPT nudge failed: ' + e); } }, gc * 1000);
     window.addEventListener('ue-stop', () => clearInterval(id), { once: true });
   }, { once: true });
