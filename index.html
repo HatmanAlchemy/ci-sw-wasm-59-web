@@ -317,7 +317,7 @@ td:first-child{white-space:nowrap;color:var(--accent);width:1%}
 </div>
 <script>/* 21 Dec 2026 test switches: ?scene=N sets ue-max-dpr (3D scene density), ?screen=N sets ue-touch-dpr (canvas density on a touch screen) */
 (function(){var q=new URLSearchParams(location.search);[['scene','ue-max-dpr'],['screen','ue-touch-dpr']].forEach(function(p){var v=q.get(p[0]);if(v===null||isNaN(Number(v)))return;var m=document.querySelector('meta[name="'+p[1]+'"]');if(m)m.setAttribute('content',String(Number(v)));});})();</script>
-<script src="gpu-growth.js?v=1798178454"></script><script>/* lighting switches */(function(){var q=new URLSearchParams(location.search);[['sky','Sky'],['fog','Fog'],['sun','Sun'],['ev','EV'],['cardelay','CarDelay'],['enemydelay','EnemyDelay'],['enemygap','EnemyGap'],['carparts','CarParts'],['effects','Effects'],['ground','Ground'],['tiles','Tiles'],['tyres','Tyres']].forEach(function(p){var v=q.get(p[0]);if(v===null||v===''||!isFinite(Number(v)))return;(window.ueExtraArgs=window.ueExtraArgs||[]).push('-Web'+p[1]+'='+Number(v));});})();</script>
+<script src="gpu-growth.js?v=1798183471"></script><script>/* lighting switches */(function(){var q=new URLSearchParams(location.search);[['sky','Sky'],['fog','Fog'],['sun','Sun'],['ev','EV'],['cardelay','CarDelay'],['enemydelay','EnemyDelay'],['enemygap','EnemyGap'],['carparts','CarParts'],['effects','Effects'],['ground','Ground'],['tiles','Tiles'],['tyres','Tyres'],['blobs','Blobs']].forEach(function(p){var v=q.get(p[0]);if(v===null||v===''||!isFinite(Number(v)))return;(window.ueExtraArgs=window.ueExtraArgs||[]).push('-Web'+p[1]+'='+Number(v));});})();</script>
 <script src="wasm-strings.js"></script>
 <script>
 // The page shell: helpers every script uses; then the page's scripts, in order
