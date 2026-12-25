@@ -1,0 +1,71 @@
+[
+{
+"url": "CI_SW_Wasm_59/Binaries/Wasm/CI_SW_Wasm_59-Wasm-Shipping.js",
+"size": 278255,
+"sha1": "ef7beef8f3b94ff340ae0cab89a08b62f6f66334",
+"br": 0
+},
+{
+"url": "CI_SW_Wasm_59/Binaries/Wasm/CI_SW_Wasm_59-Wasm-Shipping.wasm",
+"size": 117418516,
+"sha1": "c4ade9630b8ebe996d8bfcb02ee4461ebf5bc347",
+"br": 0,
+"code": "9a1c206372e8a60621882e221a963eb0a4e08388",
+"parts": [
+{
+"url": "CI_SW_Wasm_59/Binaries/Wasm/CI_SW_Wasm_59-Wasm-Shipping.wasm.0",
+"sha1": "38e208e1579f3eb68cc95f2734b2561f8ee4b0ce"
+},
+{
+"url": "CI_SW_Wasm_59/Binaries/Wasm/CI_SW_Wasm_59-Wasm-Shipping.wasm.1",
+"sha1": "e621cd80adbc7b411acd62ff70fc8d77190f4bb3"
+},
+{
+"url": "CI_SW_Wasm_59/Binaries/Wasm/CI_SW_Wasm_59-Wasm-Shipping.wasm.2",
+"sha1": "51487b5ef7e426db4894b85ee6de7380352fc07d"
+}
+]
+},
+{
+"url": "CI_SW_Wasm_59/Content/Paks/CI_SW_Wasm_59-Wasm_ASTC.pak",
+"size": 2984123,
+"sha1": "c3e252c987b5d412c7ac479b024333c73e8637f6",
+"br": 0
+},
+{
+"url": "CI_SW_Wasm_59/Content/Paks/CI_SW_Wasm_59-Wasm_ASTC.ucas",
+"size": 51142800,
+"sha1": "9255ebfd337082f582df4336cad46ca0151d5a50",
+"br": 0
+},
+{
+"url": "CI_SW_Wasm_59/Content/Paks/CI_SW_Wasm_59-Wasm_ASTC.utoc",
+"size": 279518,
+"sha1": "cab6e9ad8d563333cba50d1d281ae7e5409a2c9b",
+"br": 0
+},
+{
+"url": "CI_SW_Wasm_59/Content/Paks/global.ucas",
+"size": 16,
+"sha1": "e129f27c5103bc5cc44bcdf0a15e160d445066ff",
+"br": 0
+},
+{
+"url": "CI_SW_Wasm_59/Content/Paks/global.utoc",
+"size": 206,
+"sha1": "feefe947075479c18ecefc4229e5e36a5e043313",
+"br": 0
+},
+{
+"url": "Engine/Config/StagedBuild_CI_SW_Wasm_59.ini",
+"size": 3,
+"sha1": "57218c316b6921e2cd61027a2387edc31a2d9471",
+"br": 0
+},
+{
+"url": "Engine/Content/Renderer/TessellationTable.bin",
+"size": 259568,
+"sha1": "3a3402ca2d3531ab8352c818ea1181288bd78c72",
+"br": 0
+}
+]
