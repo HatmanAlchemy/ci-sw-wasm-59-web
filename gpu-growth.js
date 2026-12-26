@@ -77,10 +77,11 @@
   window.addEventListener('ue-ready', start, { once: true });
 })();
 
-// 24 Dec 2026: a "Save log" button at the top middle, only with ?debug=1, so a log can be saved while the game is still running.
+// 24 Dec 2026: a "Save log" button at the top middle, with ?log=1 (the button alone, 26 Dec 2026) or ?debug=1 (with the debug panel), so a log can be saved while the game is still running.
 // It presses the crash card's own "Download the log" button, which makes the same file.
 (() => {
-  if (new URLSearchParams(location.search).get('debug') !== '1') return;
+  const q = new URLSearchParams(location.search);
+  if (q.get('log') !== '1' && q.get('debug') !== '1') return;
   const make = () => {
     const log = document.getElementById('log');
     if (!log || !document.body) return;
