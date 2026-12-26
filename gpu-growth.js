@@ -43,12 +43,21 @@
   // clean-up runs, and with this game that is too rare: they pile up until its graphics process reaches 300 MB and iPadOS kills it. So every
   // 5 s this makes 256 MB of empty arrays and drops them at once: JavaScript sees rubbish and cleans up. They are never written to, so they
   // should take little real memory. On by itself in Safari; ?gc=0 off, ?gc=N every N seconds (any browser), ?gcmb= the size.
-  let nudges = 0;
+  // 26 Dec 2026: shooting makes 1,700 bind groups a second, so 5 s lets about 8,000 pile up (log 25, crashed after 11 s of it). So it also nudges
+  // whenever ?gcbg= more have been made since the last one (1,000; 0 = only the clock), never more than once a second.
+  let nudges = 0, floods = 0;
   const q = new URLSearchParams(location.search), safari = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent),
-    gc = q.get('gc') === null || q.get('gc') === '' ? (safari ? 5 : 0) : Number(q.get('gc')), gcMB = Number(q.get('gcmb')) || 256;
+    gc = q.get('gc') === null || q.get('gc') === '' ? (safari ? 5 : 0) : Number(q.get('gc')), gcMB = Number(q.get('gcmb')) || 256, gcBG = q.get('gcbg') === null || q.get('gcbg') === '' ? 1000 : Number(q.get('gcbg'));
   if (gc > 0) window.addEventListener('ue-ready', () => {
-    console.log('PAGE GPU_KEPT clean-up nudge on: every ' + gc + ' s, ' + gcMB + ' MB');
-    const id = setInterval(() => { try { for (let i = 0; i < gcMB; i += 32) new ArrayBuffer(32 * 1048576); nudges++; } catch (e) { console.log('PAGE GPU_KEPT nudge failed: ' + e); } }, gc * 1000);
+    console.log('PAGE GPU_KEPT clean-up nudge on: every ' + gc + ' s, ' + gcMB + ' MB' + (gcBG > 0 ? ', and every ' + gcBG + ' bind groups' : ''));
+    let when = performance.now(), made = c.bg;
+    const id = setInterval(() => {
+      const t = performance.now(), flood = gcBG > 0 && c.bg - made >= gcBG;
+      if (t - when < (flood ? 1000 : gc * 1000)) return;
+      if (flood && t - when < gc * 1000) floods++;
+      when = t; made = c.bg;
+      try { for (let i = 0; i < gcMB; i += 32) new ArrayBuffer(32 * 1048576); nudges++; } catch (e) { console.log('PAGE GPU_KEPT nudge failed: ' + e); }
+    }, 250);
     window.addEventListener('ue-stop', () => clearInterval(id), { once: true });
   }, { once: true });
   const MB = (b) => (b / 1048576).toFixed(1);
@@ -64,7 +73,7 @@
     const top = [...kinds].sort((x, y) => y[1] - x[1]).slice(0, 14).map((x) => (x[1] / s).toFixed(0) + '/s ' + x[0]);
     // four to a line: the page's log keeps only the first 500 characters of each line
     for (let i = 0; i < top.length; i += 4) console.log('PAGE GPU_BUFS ' + kinds.size + ' kinds, ' + (i + 1) + '-' + Math.min(i + 4, top.length) + ': ' + top.slice(i, i + 4).join('; '));
-    if (gone) console.log('PAGE GPU_KEPT about ' + (kept.bg[0] - kept.bg[1]) * 20 + ' bind groups and ' + (kept.enc[0] - kept.enc[1]) * 20 + ' encoders not cleaned up yet (of ' + c.bg + ' and ' + c.enc + '); nudges ' + nudges);
+    if (gone) console.log('PAGE GPU_KEPT about ' + (kept.bg[0] - kept.bg[1]) * 20 + ' bind groups and ' + (kept.enc[0] - kept.enc[1]) * 20 + ' encoders not cleaned up yet (of ' + c.bg + ' and ' + c.enc + '); nudges ' + nudges + ', ' + floods + ' of them early');
     kinds.clear();
     prev = { ...c }; prevT = t; lines++;
   };
